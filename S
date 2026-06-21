@@ -1,0 +1,130 @@
+-- Serviços do Roblox
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- Variável para guardar a posição salva
+local savedCFrame = nil
+
+-- ==========================================
+-- 1. CRIANDO A INTERFACE (GUI) VIA SCRIPT
+-- ==========================================
+
+-- ScreenGui Principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MenuTeleporteGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Ícone / Botão para Abrir o Menu
+local iconButton = Instance.new("TextButton")
+iconButton.Name = "IconeMenu"
+iconButton.Size = UDim2.new(0, 50, 0, 50)
+iconButton.Position = UDim2.new(0, 20, 0.5, -25) -- Fica no canto esquerdo da tela
+iconButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+iconButton.Text = "📍" -- Você pode trocar por um ID de imagem se preferir usar ImageButton
+iconButton.TextSize = 25
+iconButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+iconButton.Parent = screenGui
+
+-- Arredondar cantos do ícone
+local iconCorner = Instance.new("UICorner")
+iconCorner.CornerRadius = UDim.new(0, 10)
+iconCorner.Parent = iconButton
+
+-- Janela do Menu Principal
+local menuFrame = Instance.new("Frame")
+menuFrame.Name = "MenuPrincipal"
+menuFrame.Size = UDim2.new(0, 200, 0, 150)
+menuFrame.Position = UDim2.new(0, 80, 0.5, -75) -- Abre do lado do ícone
+menuFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+menuFrame.Visible = false -- Começa invisível
+menuFrame.Parent = screenGui
+
+-- Arredondar cantos do menu
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 12)
+menuCorner.Parent = menuFrame
+
+-- Título do Menu
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 0, 30)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Menu Posição"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 16
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.Parent = menuFrame
+
+-- Botão "Save TP" (Salvar Posição)
+local saveButton = Instance.new("TextButton")
+saveButton.Name = "SaveButton"
+saveButton.Size = UDim2.new(0, 160, 0, 40)
+saveButton.Position = UDim2.new(0.5, -80, 0, 40)
+saveButton.BackgroundColor3 = Color3.fromRGB(46, 204, 113) -- Verde
+saveButton.Text = "Save TP"
+saveButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+saveButton.TextSize = 18
+saveButton.Font = Enum.Font.SourceSans
+saveButton.Parent = menuFrame
+
+local saveCorner = Instance.new("UICorner")
+saveCorner.CornerRadius = UDim.new(0, 8)
+saveCorner.Parent = saveButton
+
+-- Botão "TP" (Teleportar)
+local tpButton = Instance.new("TextButton")
+tpButton.Name = "TPButton"
+tpButton.Size = UDim2.new(0, 160, 0, 40)
+tpButton.Position = UDim2.new(0.5, -80, 0, 95)
+tpButton.BackgroundColor3 = Color3.fromRGB(52, 152, 219) -- Azul
+tpButton.Text = "Teleportar"
+tpButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpButton.TextSize = 18
+tpButton.Font = Enum.Font.SourceSans
+tpButton.Parent = menuFrame
+
+local tpCorner = Instance.new("UICorner")
+tpCorner.CornerRadius = UDim.new(0, 8)
+tpCorner.Parent = tpButton
+
+-- ==========================================
+-- 2. LÓGICA E FUNCIONALIDADES
+-- ==========================================
+
+-- Atualizar referência do personagem se ele morrer/renascer
+player.CharacterAdded:Connect(function(newCharacter)
+	character = newCharacter
+end)
+
+-- Abrir e fechar o menu ao clicar no ícone
+iconButton.MouseButton1Click:Connect(function()
+	menuFrame.Visible = not menuFrame.Visible
+end)
+
+-- Função para Salvar a Posição
+saveButton.MouseButton1Click:Connect(function()
+	character = player.Character -- Garante que pegou o atual
+	if character and character:FindFirstChild("HumanoidRootPart") then
+		savedCFrame = character.HumanoidRootPart.CFrame
+		saveButton.Text = "¡Salvo com Sucesso!"
+		task.wait(1)
+		saveButton.Text = "Save TP"
+	end
+end)
+
+-- Função para Teleportar
+tpButton.MouseButton1Click:Connect(function()
+	character = player.Character
+	if savedCFrame then
+		if character and character:FindFirstChild("HumanoidRootPart") then
+			character.HumanoidRootPart.CFrame = savedCFrame
+		end
+	else
+		tpButton.Text = "Nenhuma pos. salva!"
+		task.wait(1)
+		tpButton.Text = "Teleportar"
+	end
+end)
